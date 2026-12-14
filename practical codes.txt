@@ -1,0 +1,687 @@
+practical 1
+
+Dataset: File name (heights_weights.csv)
+id,height,weight
+1,170,65
+2,165,70
+3,180,80
+4,175,75
+5,160,55
+6,155,50
+7,190,90
+8,185,85
+9,170,68
+10,175,72
+
+
+Code: 
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Load dataset
+df = pd.read_csv('heights_weights.csv')
+
+# Basic Statistical Descriptions
+mean_height = df['height'].mean()
+median_height = df['height'].median()
+std_height = df['height'].std()
+mean_weight = df['weight'].mean()
+median_weight = df['weight'].median()
+std_weight = df['weight'].std()
+
+print(f"Mean Height: {mean_height}")
+print(f"Median Height: {median_height}")
+print(f"Standard Deviation of Height: {std_height}")
+print(f"Mean Weight: {mean_weight}")
+print(f"Median Weight: {median_weight}")
+print(f"Standard Deviation of Weight: {std_weight}")
+
+# Data Visualization
+# Histogram
+plt.figure(figsize=(10, 5))
+plt.subplot(1, 2, 1)
+sns.histplot(df['height'], kde=True)
+plt.title('Height Distribution')
+
+plt.subplot(1, 2, 2)
+sns.histplot(df['weight'], kde=True)
+plt.title('Weight Distribution')
+
+plt.tight_layout()
+plt.show()
+
+# Scatter Plot
+plt.figure(figsize=(6, 6))
+sns.scatterplot(x='height', y='weight', data=df)
+plt.title('Height vs. Weight')
+plt.xlabel('Height (cm)')
+plt.ylabel('Weight (kg)')
+plt.show()
+
+
+
+2.
+
+Dataset: File name (customers.csv)
+id,age,income,gender
+1,25,50000,Male
+2,30,60000,Female
+3,22,45000,Male
+4,35,80000,Female
+5,28,52000,Male
+6,40,70000,Female
+7,50,90000,Male
+8,45,85000,Female
+9,33,62000,Male
+10,27,48000,Female
+
+Code: 
+import pandas as pd
+from sklearn.metrics import pairwise_distances
+from sklearn.preprocessing import LabelEncoder
+import numpy as np
+
+# Load dataset
+df = pd.read_csv('customers.csv')
+
+# Convert categorical data to numerical
+le = LabelEncoder()
+df['gender'] = le.fit_transform(df['gender'])  # Male: 1, Female: 0
+
+# Compute Euclidean distance
+numeric_data = df[['age', 'income', 'gender']].values
+euclidean_distances = pairwise_distances(numeric_data, metric='euclidean')
+
+print("Euclidean Distances:")
+print(euclidean_distances)
+
+# Compute Jaccard similarity for categorical data (gender)
+gender_data = df[['gender']].values
+jaccard_similarity = 1 - pairwise_distances(gender_data, metric='jaccard')
+
+print("Jaccard Similarity:")
+print(jaccard_similarity)
+
+# Dissimilarity matrix (1 - similarity)
+jaccard_dissimilarity = 1 - jaccard_similarity
+
+print("Jaccard Dissimilarity:")
+print(jaccard_dissimilarity)
+
+
+
+3.
+
+id,age,income,gender
+1,25,50000,Male
+2,30,,Female
+3,22,45000,
+4,,80000,Female
+5,28,52000,Male
+6,40,70000,Female
+7,50,90000,Male
+8,45,85000,Female
+9,33,62000,Male
+10,27,48000,Female
+11,23,40000,Male
+12,35,60000,Female
+13,31,65000,Male
+14,38,80000,Female
+15,29,50000,
+
+Dataset 2 (dataset2.csv)
+
+id,age,income,gender
+16,26,55000,Female
+17,32,61000,Male
+18,24,42000,Female
+19,34,71000,Male
+20,29,49000,Female
+
+
+
+
+1.Handle missing values in the datasets.
+
+Code: 
+
+import pandas as pd
+
+# Load datasets
+df1 = pd.read_csv('dataset1.csv')
+df2 = pd.read_csv('dataset2.csv')
+
+# Display the original data
+print("Original Data Part 1:")
+print(df1)
+print("\nOriginal Data Part 2:")
+print(df2)
+
+# Handling missing values
+# Fill missing 'age' and 'income' with the mean of the column
+df1['age'].fillna(df1['age'].mean(), inplace=True)
+df1['income'].fillna(df1['income'].mean(), inplace=True)
+
+# Fill missing 'gender' with the mode of the column
+df1['gender'].fillna(df1['gender'].mode()[0], inplace=True)
+
+# Display cleaned data
+print("\nCleaned Data Part 1:")
+print(df1)
+
+2.Combine the cleaned datasets into a single dataset.
+
+Code:
+
+# Concatenate the datasets
+df = pd.concat([df1, df2], ignore_index=True)
+
+# Display integrated data
+print("\nIntegrated Data:")
+print(df)
+
+
+
+4.
+
+
+Practical 4: Reduce the dataset's dimensions by selecting relevant features or performing dimensionality reduction. [use Dataset from Practical 3]
+
+
+
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+
+# Select relevant features
+features = df[['age', 'income']]
+
+# Perform PCA for dimensionality reduction
+pca = PCA(n_components=1)
+reduced_data = pca.fit_transform(features)
+
+# Create a DataFrame with the reduced data
+df_reduced = pd.DataFrame(reduced_data, columns=['principal_component'])
+df_reduced['id'] = df['id']
+df_reduced['gender'] = df['gender']
+
+# Display reduced data
+print("\nReduced Data:")
+print(df_reduced)
+
+# Plot the reduced data
+plt.figure(figsize=(8, 6))
+plt.scatter(df_reduced['principal_component'], df_reduced['gender'].apply(lambda x: 1 if x == 'Male' else 0), c='blue')
+plt.title('Reduced Data')
+plt.xlabel('Principal Component')
+plt.ylabel('Gender (0=Female, 1=Male)')
+plt.show()
+
+
+
+
+5.Practical 5: To understand and apply data transformation and data discretization techniques on a given dataset using Python.
+
+
+
+Age,Income,Education_Level
+23,50000,Bachelor
+45,65000,Master
+25,48000,Bachelor
+34,52000,PhD
+65,70000,PhD
+42,62000,Master
+21,45000,Bachelor
+35,51000,PhD
+32,59000,Master
+40,60000,Bachelor
+23,52000,Master
+52,68000,PhD
+30,58000,Master
+45,62000,Bachelor
+54,71000,PhD
+24,49000,Bachelor
+28,53000,Master
+36,54000,PhD
+50,65000,Bachelor
+60,68000,Master
+
+
+
+Code:
+
+import pandas as pd
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Load dataset
+df = pd.read_csv('dataset.csv')
+
+# Display the original data
+print("Original Data:")
+print(df)
+
+# Step 3: Data Transformation
+# Normalization
+scaler = MinMaxScaler()
+df[['Age_Normalized', 'Income_Normalized']] = scaler.fit_transform(df[['Age', 'Income']])
+
+# Standardization
+scaler = StandardScaler()
+df[['Age_Standardized', 'Income_Standardized']] = scaler.fit_transform(df[['Age', 'Income']])
+
+print("\nData after Normalization and Standardization:")
+print(df)
+
+# Step 4: Data Discretization
+df['Age_Bins'] = pd.cut(df['Age'], bins=[20, 30, 40, 50, 60, 70], labels=['20-30', '30-40', '40-50', '50-60', '60-70'])
+df['Income_Bins'] = pd.cut(df['Income'], bins=4, labels=['Low', 'Medium', 'High', 'Very High'])
+
+print("\nData after Discretization:")
+print(df)
+
+# Step 5: Summary and Visualization
+print("\nSummary of Transformed Data:")
+print(df.describe())
+
+# Visualization
+plt.figure(figsize=(12, 6))
+
+# Age distribution
+plt.subplot(1, 2, 1)
+sns.histplot(df['Age'], bins=5, kde=True)
+plt.title('Age Distribution')
+
+# Income distribution
+plt.subplot(1, 2, 2)
+sns.histplot(df['Income'], bins=4, kde=True)
+plt.title('Income Distribution')
+
+plt.tight_layout()
+plt.show()
+
+plt.figure(figsize=(12, 6))
+
+# Age Bins
+plt.subplot(1, 2, 1)
+sns.countplot(x='Age_Bins', data=df)
+plt.title('Age Bins')
+
+# Income Bins
+plt.subplot(1, 2, 2)
+sns.countplot(x='Income_Bins', data=df)
+plt.title('Income Bins')
+
+plt.tight_layout()
+plt.show()
+
+
+
+
+
+6th.
+Practical 6: To design, create, and populate a data warehouse using sample data from multiple sources in Google Firestore.
+
+
+First, install the required libraries.
+
+ pip install pandas google-cloud-firestore
+
+
+Set up Firebase Firestore:
+Go to the Firebase console: https://console.firebase.google.com/
+Create a new project.
+Enable Firestore in the project.
+Set up authentication and get your service account key (JSON file). Save this file as serviceAccountKey.json.
+Create CSV files for regional sales data. 
+
+Follow this steps for Google Firebase Account:
+Step 1: Search on Google "Firebase"
+Step 2: Click on "Firebase Console"
+Step 3: Click on "Create a Project"
+Step 4:  "Enter your Project Name"
+Step 5: Go to Left Panel and Click on "Firestore Database"
+Step 6: "Create Database"
+Step 7: Go to "Project Overview Setting" -> "Project Setting" -> "Service Accounts"
+Step 8:  Click on "Generate Private Key"
+Step 9: Save this private key in Practical 6 folder.
+Step 10: Save dataset1 in  Practical 6 folder.
+Step 11: Save dataset2 in Practical 6 folder.
+Step 12: Create a Code and save in Practical 6 folder.
+
+
+Dataset1 (region1_sales.csv)
+
+OrderID,Product,Quantity,Price,Date
+1,Widget,5,25.00,2024-01-01
+2,Widget,3,25.00,2024-01-03
+3,Gadget,7,50.00,2024-01-04
+
+
+Dataset2 (region2_sales.csv)
+
+OrderID,Product,Quantity,Price,Date
+4,Widget,2,25.00,2024-01-02
+5,Gadget,1,50.00,2024-01-05
+6,Gizmo,4,75.00,2024-01-06
+
+
+
+Code: 
+
+
+import pandas as pd
+from google.cloud import firestore
+
+# Initialize Firestore DB
+import os
+os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = "serviceAccountKey.json"
+db = firestore.Client()
+
+# Extract data from CSV files
+df_region1 = pd.read_csv('region1_sales.csv')
+df_region2 = pd.read_csv('region2_sales.csv')
+
+# Transform data: Standardize column names and data types if necessary
+df_region1['Region'] = 'Region1'
+df_region2['Region'] = 'Region2'
+
+# Load data into Firestore
+def load_data_to_firestore(df, collection_name):
+    for _, row in df.iterrows():
+        doc_ref = db.collection(collection_name).document(str(row['OrderID']))
+        doc_ref.set(row.to_dict())
+
+load_data_to_firestore(df_region1, 'sales')
+load_data_to_firestore(df_region2, 'sales')
+
+# Verify the data loading
+sales_ref = db.collection('sales')
+docs = sales_ref.stream()
+
+print("Data in Firestore:")
+for doc in docs:
+    print(f'{doc.id} => {doc.to_dict()}')
+
+
+
+
+7th.
+
+Practical 8: To Perform Various operations on Data Cube Technology
+1. Data Cube Computation and Advanced Queries
+2. Multidimensional Data Analysis
+
+
+
+Region,Product,Month,Quantity,Price
+North,Widget,January,100,25
+North,Gadget,January,150,40
+South,Widget,February,200,25
+South,Gadget,February,50,40
+East,Widget,March,300,25
+East,Gadget,March,100,40
+West,Widget,April,250,25
+West,Gadget,April,200,40
+
+
+1. Data Cube Computation and Advanced Queries
+
+Code:
+
+import pandas as pd
+import numpy as np
+
+# Load the dataset
+df = pd.read_csv('sales_data.csv')
+
+# Compute the total sales
+df['Total_Sales'] = df['Quantity'] * df['Price']
+
+# Create a pivot table (Data Cube) with multi-dimensional aggregation
+data_cube = pd.pivot_table(df, values='Total_Sales', index=['Region', 'Product'], columns=['Month'], aggfunc='sum', fill_value=0)
+print("Data Cube:")
+print(data_cube)
+
+# Save the data cube to a CSV file
+data_cube.to_csv('data_cube.csv')
+
+
+# Load the data cube
+data_cube = pd.read_csv('data_cube.csv')
+
+# Set the correct index
+data_cube.set_index(['Region', 'Product'], inplace=True)
+print("\nLoaded Data Cube:")
+print(data_cube)
+
+# Query 1: Total sales for a specific product across all regions and months
+product_total_sales = data_cube.xs('Widget', level='Product').sum(axis=1)
+print("\nTotal Sales for 'Widget' across all regions and months:")
+print(product_total_sales)
+
+# Query 2: Total sales for a specific region across all products and months
+region_total_sales = data_cube.xs('North', level='Region').sum(axis=1)
+print("\nTotal Sales in 'North' region across all products and months:")
+print(region_total_sales)
+
+# Query 3: Total sales in a specific month across all regions and products
+month_total_sales = data_cube.sum(axis=0).loc['January']
+print("\nTotal Sales in 'January' across all regions and products:")
+print(month_total_sales)
+
+
+
+2. Multidimensional Data Analysis
+
+Code:
+
+import matplotlib.pyplot as plt
+import seaborn as sns
+import pandas as pd
+
+# Load the data cube
+data_cube = pd.read_csv('data_cube.csv', index_col=['Region', 'Product'])
+
+# Visualize total sales by product across different regions
+product_sales = data_cube.groupby('Product').sum()
+product_sales.plot(kind='bar', stacked=True, figsize=(10, 6))
+plt.title('Total Sales by Product across Regions')
+plt.xlabel('Product')
+plt.ylabel('Total Sales')
+plt.show()
+
+# Visualize total sales by region across different months
+region_sales = data_cube.groupby('Region').sum()
+region_sales.plot(kind='bar', stacked=True, figsize=(10, 6))
+plt.title('Total Sales by Region across Months')
+plt.xlabel('Region')
+plt.ylabel('Total Sales')
+plt.show()
+
+# Visualize total sales by month across different products
+month_sales = data_cube.sum(axis=0)
+month_sales.plot(kind='bar', stacked=True, figsize=(10, 6))
+plt.title('Total Sales by Month across Products')
+plt.xlabel('Month')
+plt.ylabel('Total Sales')
+plt.show()
+
+
+
+
+
+
+8th
+
+
+
+Practical 7: To perform OLAP operations on a data warehouse to analyze sales data stored in Firestore.
+
+Use service key from Practical 6 for extraction and analysisCode:
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from google.cloud import firestore
+import os
+
+# Set the path to your service account key file
+os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = "serviceAccountKey.json"
+
+# Initialize Firestore DB
+db = firestore.Client()
+
+# Fetch data from Firestore
+sales_ref = db.collection('sales')
+docs = sales_ref.stream()
+
+# Convert Firestore documents to DataFrame
+data = []
+for doc in docs:
+    data.append(doc.to_dict())
+df = pd.DataFrame(data)
+
+# Roll-Up: Aggregate data by product
+df_rollup = df.groupby('Product').agg({'Quantity': 'sum', 'Price': 'sum'}).reset_index()
+df_rollup['Total_Sales'] = df_rollup['Quantity'] * df_rollup['Price']
+print("Roll-Up (Aggregate by Product):")
+print(df_rollup)
+
+# Drill-Down: Break down data by region
+df_drilldown = df.groupby(['Region', 'Product']).agg({'Quantity': 'sum', 'Price': 'sum'}).reset_index()
+df_drilldown['Total_Sales'] = df_drilldown['Quantity'] * df_drilldown['Price']
+print("Drill-Down (Break Down by Region):")
+print(df_drilldown)
+
+# Slice: Analyze data for a specific product (e.g., 'Widget')
+df_slice = df[df['Product'] == 'Widget']
+print("Slice (Data for Product 'Widget'):")
+print(df_slice)
+
+# Dice: Analyze a sub-cube (e.g., products 'Widget' and 'Gadget' in 'Region1')
+df_dice = df[(df['Region'] == 'Region1') & (df['Product'].isin(['Widget', 'Gadget']))]
+print("Dice (Products 'Widget' and 'Gadget' in 'Region1'):")
+print(df_dice)
+
+# Visualization
+plt.figure(figsize=(12, 6))
+
+# Total Sales by Product (Roll-Up)
+plt.subplot(1, 2, 1)
+sns.barplot(x='Product', y='Total_Sales', data=df_rollup)
+plt.title('Total Sales by Product')
+
+# Total Sales by Region and Product (Drill-Down)
+plt.subplot(1, 2, 2)
+sns.barplot(x='Product', y='Total_Sales', hue='Region', data=df_drilldown)
+plt.title('Total Sales by Region and Product')
+
+plt.tight_layout()
+plt.show()
+
+
+
+
+Practical 9: To implement the Apriori algorithm for frequent itemset mining, generate frequent itemsets, and create association rules based on the mined itemsets.
+
+
+TransactionID,Items
+1,"Milk,Bread"
+2,"Bread,Diaper,Maza"
+3,"Milk,Bread,Diaper,Maza"
+4,"Milk,Bread,Diaper"
+5,"Bread,Diaper,Maza"
+
+Code:
+
+import pandas as pd
+from mlxtend.preprocessing import TransactionEncoder
+from mlxtend.frequent_patterns import apriori, association_rules
+
+# Load dataset with error handling
+try:
+    # Use on_bad_lines='warn' to skip problematic lines and display a warning
+    df = pd.read_csv('dataset.csv', quotechar='"', on_bad_lines='warn')
+   
+    # Convert the dataset into a list of transactions
+    transactions = df['Items'].apply(lambda x: x.split(',')).tolist()
+
+    # Convert the list of transactions into a format suitable for the Apriori algorithm
+    te = TransactionEncoder()
+    te_ary = te.fit(transactions).transform(transactions)
+    df_trans = pd.DataFrame(te_ary, columns=te.columns_)
+
+    # Apply the Apriori algorithm to find frequent itemsets
+    frequent_itemsets = apriori(df_trans, min_support=0.2, use_colnames=True)
+    print("Frequent Itemsets:")
+    print(frequent_itemsets)
+
+    # Generate association rules
+    rules = association_rules(frequent_itemsets, metric='confidence', min_threshold=0.7)
+    print("\nAssociation Rules:")
+    print(rules)
+
+except Exception as e:
+    print(f"An error occurred: {e}")
+
+
+
+
+
+
+10th 
+Practical 10. : To implement pattern evaluation methods and evaluate the discovered patterns using support, confidence, and lift metrics.
+
+
+
+TransactionID,Items
+1,"Milk,Bread"
+2,"Bread,Diaper,Maza"
+3,"Milk,Bread,Diaper,Maza"
+4,"Milk,Bread,Diaper"
+5,"Bread,Diaper,Maza"
+
+
+Code:
+
+import pandas as pd
+from mlxtend.preprocessing import TransactionEncoder
+from mlxtend.frequent_patterns import apriori, association_rules
+
+# Load dataset
+df = pd.read_csv('dataset.csv', quotechar='"', on_bad_lines='warn')
+
+
+# Pattern Mining using Apriori Algorithm
+# Convert the dataset into a list of transactions
+transactions = df['Items'].apply(lambda x: x.split(',')).tolist()
+
+# Convert the list of transactions into a format suitable for the Apriori algorithm
+te = TransactionEncoder()
+te_ary = te.fit(transactions).transform(transactions)
+df_trans = pd.DataFrame(te_ary, columns=te.columns_)
+
+# Apply the Apriori algorithm to find frequent itemsets
+frequent_itemsets = apriori(df_trans, min_support=0.2, use_colnames=True)
+print("Frequent Itemsets:")
+print(frequent_itemsets)
+
+# Pattern Evaluation
+
+# Generate association rules with metrics: support, confidence, and lift
+rules = association_rules(frequent_itemsets, metric='lift', min_threshold=1)
+
+# Display the association rules
+print("\nAssociation Rules:")
+print(rules[['antecedents', 'consequents', 'support', 'confidence', 'lift']])
+
+# Display the rules sorted by lift (or other metric)
+sorted_rules = rules.sort_values(by='lift', ascending=False)
+print("\nAssociation Rules Sorted by Lift:")
+print(sorted_rules[['antecedents', 'consequents', 'support', 'confidence', 'lift']])
+
+
+
+
