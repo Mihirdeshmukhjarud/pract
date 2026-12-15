@@ -1,0 +1,808 @@
+Aim: Install graphics.h in C Compiler and explore it’s features.
+Following is the procedure to install graphics.h in Dev-C++
+
+Install graphics.h using WinBGIm
+
+Step 1: Download the required files
+We need these three files:
+ graphics.h
+ winbgim.h
+ libbgi.a
+We can get WinBGIm from its official project/download sources.
+Step 2: Copy header files
+Copy:
+graphics.h
+winbgim.h
+to wer Dev-C++ MinGW include directory, typically:
+C:\Program Files (x86)\Dev-Cpp\MinGW64\include
+or, depending on our installation:
+C:\Program Files (x86)\Dev-Cpp\MinGW64\x86_64-w64-mingw32\include
+Step 3: Copy libbgi.a
+Copy:
+libbgi.a to the MinGW library directory, typically:
+C:\Program Files (x86)\Dev-Cpp\MinGW64\lib
+Step 4: Configure the linker
+In Dev-C++:
+
+Computer Graphics-Lab
+Tools → Compiler Options → General → Add the following commands
+when calling the linker
+Add:
+-lbgi
+-lgdi32
+-lcomdlg32
+-luuid
+-loleaut32
+-lole32
+Depending on the Dev-C++ version, we may instead need to add these under
+the project's linker options.
+********************************************************************************************
+To test the installation of graphics.h
+Write the following program and run it.
+Program:
+#include <graphics.h>
+#include <conio.h>
+int main()
+{
+int gd = DETECT, gm;
+initgraph(&gd, &gm, "");
+// To draw a circle
+circle(300, 200, 100);
+// To get the output
+getch();
+closegraph();
+return 0;
+}
+
+
+
+
+
+
+2nd
+
+
+Aim: Write a program to draw line using DDA algorithm
+Code:
+#include <graphics.h>
+#include <conio.h>
+#include <math.h>
+#include <stdio.h>
+
+int main()
+{
+int gd = DETECT, gm;
+float x, y, x1, y1, x2, y2, dx, dy, steps, xinc, yinc;
+int i;
+
+initgraph(&gd, &gm, "C:\\TURBOC3\\BGI");
+
+printf("Enter the starting point (x1 y1): ");
+scanf("%f %f", &x1, &y1);
+
+printf("Enter the ending point (x2 y2): ");
+scanf("%f %f", &x2, &y2);
+
+dx = x2 - x1;
+dy = y2 - y1;
+
+if (fabs(dx) > fabs(dy))
+steps = fabs(dx);
+else
+steps = fabs(dy);
+xinc = dx / steps;
+yinc = dy / steps;
+
+x = x1;
+y = y1;
+
+for (i = 0; i <= steps; i++)
+{
+putpixel(round(x), round(y), WHITE);
+x += xinc;
+y += yinc;
+}
+
+getch();
+closegraph();
+return 0;
+}
+
+
+
+
+
+
+3rd  
+
+Aim: Study and implementation of Bresenhem’s algorithm for drawing a line.
+Code:
+#include <graphics.h>
+#include <conio.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main()
+{
+int gd = DETECT, gm;
+int x1, y1, x2, y2;
+int dx, dy, p;
+int x, y;
+
+initgraph(&gd, &gm, "C:\\TURBOC3\\BGI");
+
+printf("Enter starting point (x1 y1): ");
+scanf("%d %d", &x1, &y1);
+
+printf("Enter ending point (x2 y2): ");
+scanf("%d %d", &x2, &y2);
+
+dx = abs(x2 - x1);
+dy = abs(y2 - y1);
+
+x = x1;
+y = y1;
+
+p = 2 * dy - dx;
+
+while (x <= x2)
+{
+putpixel(x, y, WHITE);
+
+x++;
+
+if (p < 0)
+{
+p = p + 2 * dy;
+}
+else
+{
+y++;
+p = p + 2 * dy - 2 * dx;
+}
+}
+
+getch();
+closegraph();
+return 0;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+4th
+
+Aim: C-program for circle drawing using Bresenham’s Algorithm in
+computer-graphics
+Code:
+#include <stdio.h>
+#include <conio.h>
+#include <graphics.h>
+/* Function to plot 8 symmetric points */
+void plotCirclePoints(int xc, int yc, int x, int y)
+{
+putpixel(xc + x, yc + y, WHITE);
+putpixel(xc - x, yc + y, WHITE);
+putpixel(xc + x, yc - y, WHITE);
+putpixel(xc - x, yc - y, WHITE);
+putpixel(xc + y, yc + x, WHITE);
+putpixel(xc - y, yc + x, WHITE);
+putpixel(xc + y, yc - x, WHITE);
+putpixel(xc - y, yc - x, WHITE);
+}
+/* Bresenham's Circle Drawing Algorithm */
+void drawCircle(int xc, int yc, int r)
+{
+int x = 0;
+int y = r;
+int d = 3 - (2 * r);
+while (x <= y)
+{
+plotCirclePoints(xc, yc, x, y);
+if (d < 0)
+{
+d = d + (4 * x) + 6;
+}
+else
+{
+d = d + 4 * (x - y) + 10;
+y--;
+}
+x++;
+}
+}
+int main()
+{
+int gd = DETECT, gm;
+int xc, yc, r;
+/* Initialize graphics mode */
+initgraph(&gd, &gm, "");
+printf("Bresenham's Circle Drawing Algorithm\n");
+printf("Enter center coordinates (xc yc): ");
+scanf("%d %d", &xc, &yc);
+printf("Enter radius: ");
+scanf("%d", &r);
+/* Draw circle */
+drawCircle(xc, yc, r);
+getch();
+/* Close graphics mode */
+closegraph();
+return 0;
+
+
+
+
+
+
+
+
+
+
+
+5th 
+
+Aim: Implementation of 2-D Basic Geometric transformations on Polygon
+Program:
+#include <graphics.h>
+#include <math.h>
+// Function to draw a triangle
+void drawTriangle(int x[], int y[], int color) {
+setcolor(color);
+line(x[0], y[0], x[1], y[1]);
+line(x[1], y[1], x[2], y[2]);
+line(x[2], y[2], x[0], y[0]);
+}
+// Function to perform Scaling Transformation
+void scale(int x[], int y[], float sx, float sy, int n) {
+for (int i = 0; i < n; i++) {
+x[i] = round(x[i] * sx);
+y[i] = round(y[i] * sy);
+}
+}
+// Function to perform Translation Transformation
+void translate(int x[], int y[], int tx, int ty, int n) {
+for (int i = 0; i < n; i++) {
+x[i] += tx;
+y[i] += ty;
+}
+}
+// Function to perform Rotation Transformation
+void rotate(int x[], int y[], int angle, int n) {
+float radian = angle * (3.14159 / 180.0);
+for (int i = 0; i < n; i++) {
+int x_temp = x[i];
+x[i] = round(x_temp * cos(radian) - y[i] * sin(radian));
+y[i] = round(x_temp * sin(radian) + y[i] * cos(radian));
+}
+}
+int main() {
+int gm, gr;
+int maxX, maxY;
+gm = DETECT;
+
+
+initgraph(&gm, &gr, "C:\\Turboc3\\BGI");
+maxX = getmaxx();
+maxY = getmaxy();
+int newMaxX = 4 * maxX; // Increase width by 50%
+int newMaxY = 4 * maxY; // Increase height by 50%
+// Set the background color to white
+setbkcolor(WHITE);
+int n = 3; // Number of vertices of the triangle
+int x[] = {100, 200, 150}; // Predefined x-coordinates of the triangle
+int y[] = {100, 100, 200}; // Predefined y-coordinates of the triangle
+// Draw the original triangle in red
+drawTriangle(x, y, RED);
+// Scaling Transformation with scaling factors (sx, sy)
+float sx = 1.5, sy = 1.5;
+scale(x, y, sx, sy, n);
+// Draw the scaled triangle in green
+drawTriangle(x, y, GREEN);
+// Translation Transformation with translation factors (tx, ty)
+int tx = 100, ty = 50;
+translate(x, y, tx, ty, n);
+// Draw the translated triangle in blue
+drawTriangle(x, y, BLUE);
+// Rotation Transformation with angle of rotation (in degrees)
+int angle = 45;
+rotate(x, y, angle, n);
+
+// Draw the rotated triangle in BLACK
+drawTriangle(x, y, BLACK);
+// Draw the legend
+int legendX = maxX + 20;
+int legendY = 20;
+setcolor(BLACK);
+outtextxy(legendX, legendY, "Legend:");
+setcolor(RED);
+outtextxy(legendX, legendY + 20, "Original - Red");
+setcolor(GREEN);
+outtextxy(legendX, legendY + 40, "Scaled - Green");
+setcolor(BLUE);
+
+
+
+outtextxy(legendX, legendY + 60, "Translated - Blue");
+setcolor(LIGHTGRAY);
+outtextxy(legendX, legendY + 80, "Rotated - Gray");
+getch();
+closegraph();
+return 0;
+}
+
+
+
+
+
+
+6th:
+
+Aim: Implementation of 3-D Basic Geometric transformations on
+Polygon(cone).
+
+Program:
+#include <stdio.h>
+#include <math.h>
+#define PI 3.14159265358979323846
+typedef struct {
+float x, y, z;
+} Point3D;
+/* Translation */
+Point3D translate(Point3D p, float tx, float ty, float tz)
+{
+p.x += tx;
+p.y += ty;
+p.z += tz;
+return p;
+}
+/* Scaling */
+Point3D scale(Point3D p, float sx, float sy, float sz)
+{
+p.x *= sx;
+p.y *= sy;
+p.z *= sz;
+return p;
+}
+/* Rotation about X-axis */
+Point3D rotateX(Point3D p, float angle)
+{
+float rad = angle * PI / 180.0;
+Point3D r;
+r.x = p.x;
+r.y = p.y * cos(rad) - p.z * sin(rad);
+r.z = p.y * sin(rad) + p.z * cos(rad);
+
+Computer Graphics-Lab
+
+return r;
+}
+/* Rotation about Y-axis */
+Point3D rotateY(Point3D p, float angle)
+{
+float rad = angle * PI / 180.0;
+Point3D r;
+r.x = p.x * cos(rad) + p.z * sin(rad);
+r.y = p.y;
+r.z = -p.x * sin(rad) + p.z * cos(rad);
+return r;
+}
+/* Rotation about Z-axis */
+Point3D rotateZ(Point3D p, float angle)
+{
+float rad = angle * PI / 180.0;
+Point3D r;
+r.x = p.x * cos(rad) - p.y * sin(rad);
+r.y = p.x * sin(rad) + p.y * cos(rad);
+r.z = p.z;
+return r;
+}
+/* Display points */
+void display(Point3D cone[], int n)
+{
+int i;
+printf("\nTransformed Cone Coordinates:\n");
+printf("--------------------------------\n");
+for (i = 0; i < n; i++)
+{
+printf("P%d = (%.2f, %.2f, %.2f)\n",
+i + 1, cone[i].x, cone[i].y, cone[i].z);
+}
+}
+int main()
+{
+
+Computer Graphics-Lab
+
+int i, choice;
+float tx, ty, tz;
+float sx, sy, sz;
+float angle;
+/*
+Cone representation:
+P1-P8 = points on the circular base
+P9 = apex
+*/
+Point3D cone[9] = {
+{ 3.0, 0.0, 0.0},
+{ 2.12, 2.12, 0.0},
+{ 0.0, 3.0, 0.0},
+{-2.12, 2.12, 0.0},
+{-3.0, 0.0, 0.0},
+{-2.12,-2.12, 0.0},
+{ 0.0, -3.0, 0.0},
+{ 2.12,-2.12, 0.0},
+{ 0.0, 0.0, 5.0}
+};
+printf("3-D Geometric Transformation of Cone\n");
+printf("=====================================\n");
+printf("\nOriginal Cone Coordinates:");
+display(cone, 9);
+printf("\n\nSelect Transformation:");
+printf("\n1. Translation");
+printf("\n2. Scaling");
+printf("\n3. Rotation about X-axis");
+printf("\n4. Rotation about Y-axis");
+printf("\n5. Rotation about Z-axis");
+printf("\nEnter your choice: ");
+scanf("%d", &choice);
+switch (choice)
+{
+case 1:
+printf("\nEnter translation values (tx ty tz): ");
+scanf("%f %f %f", &tx, &ty, &tz);
+for (i = 0; i < 9; i++)
+cone[i] = translate(cone[i], tx, ty, tz);
+
+Computer Graphics-Lab
+
+break;
+case 2:
+printf("\nEnter scaling factors (sx sy sz): ");
+scanf("%f %f %f", &sx, &sy, &sz);
+for (i = 0; i < 9; i++)
+cone[i] = scale(cone[i], sx, sy, sz);
+break;
+case 3:
+printf("\nEnter rotation angle about X-axis: ");
+scanf("%f", &angle);
+for (i = 0; i < 9; i++)
+cone[i] = rotateX(cone[i], angle);
+break;
+case 4:
+printf("\nEnter rotation angle about Y-axis: ");
+scanf("%f", &angle);
+for (i = 0; i < 9; i++)
+cone[i] = rotateY(cone[i], angle);
+break;
+case 5:
+printf("\nEnter rotation angle about Z-axis: ");
+scanf("%f", &angle);
+for (i = 0; i < 9; i++)
+cone[i] = rotateZ(cone[i], angle);
+break;
+default:
+printf("\nInvalid choice!");
+return 1;
+}
+display(cone, 9);
+
+Computer Graphics-Lab
+
+return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+7th
+
+
+
+Aim: Create a Point Animation, Move the Point from one location to another
+location (Left to Right)
+
+Program:
+#include <stdio.h>
+#include <conio.h>
+#include <graphics.h>
+#include <dos.h>
+
+int main()
+{
+int gd = DETECT, gm;
+int x, y;
+
+/* Initialize graphics */
+initgraph(&gd, &gm, "C:\\Turboc3\\BGI");
+
+/* Initial position of point */
+x = 50;
+y = getmaxy() / 2;
+
+/* Animate point from left to right */
+while (x < getmaxx() - 10)
+{
+/* Clear previous point */
+cleardevice();
+
+/* Draw point */
+
+Computer Graphics-Lab
+
+putpixel(x, y, WHITE);
+
+/* Display title */
+outtextxy(10, 10, "Point Animation - Left to Right");
+
+/* Delay for animation */
+delay(20);
+
+/* Move point to the right */
+x++;
+}
+
+/* Keep the final screen visible */
+getch();
+
+/* Close graphics mode */
+closegraph();
+
+return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+8th
+
+
+Aim: Write a Program to Draw a House
+
+Program:
+#include <stdio.h>
+#include <conio.h>
+#include <graphics.h>
+
+int main()
+{
+int gd = DETECT, gm;
+
+/* Initialize graphics mode */
+initgraph(&gd, &gm, "C:\\Turboc3\\BGI");
+
+/* Title */
+setcolor(WHITE);
+outtextxy(250, 30, "HOUSE");
+
+/* -------------------- */
+/* Draw House Walls */
+/* -------------------- */
+
+setcolor(WHITE);
+rectangle(200, 250, 500, 450);
+
+/* -------------------- */
+/* Draw Roof */
+/* -------------------- */
+
+Computer Graphics-Lab
+
+line(200, 250, 350, 120);
+line(350, 120, 500, 250);
+
+/* Roof base */
+line(180, 250, 520, 250);
+
+/* -------------------- */
+/* Draw Chimney */
+/* -------------------- */
+
+rectangle(420, 150, 460, 225);
+
+/* -------------------- */
+/* Draw Door */
+/* -------------------- */
+
+rectangle(315, 350, 385, 450);
+
+/* Door knob */
+circle(370, 400, 4);
+
+/* -------------------- */
+/* Draw Left Window */
+/* -------------------- */
+
+rectangle(230, 290, 290, 350);
+
+/* Window cross */
+line(260, 290, 260, 350);
+
+Computer Graphics-Lab
+
+line(230, 320, 290, 320);
+
+/* -------------------- */
+/* Draw Right Window */
+/* -------------------- */
+
+rectangle(410, 290, 470, 350);
+
+/* Window cross */
+line(440, 290, 440, 350);
+line(410, 320, 470, 320);
+
+/* -------------------- */
+/* Draw Ground */
+/* -------------------- */
+
+line(100, 450, 600, 450);
+
+/* -------------------- */
+/* Draw Sun */
+/* -------------------- */
+
+circle(100, 100, 30);
+
+/* Sun rays */
+line(100, 60, 100, 40);
+line(100, 140, 100, 160);
+line(60, 100, 40, 100);
+line(140, 100, 160, 100);
+
+Computer Graphics-Lab
+
+/* Keep output visible */
+getch();
+
+/* Close graphics mode */
+closegraph();
+
+return 0;
+}
+Output:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+9th
+
+
+Aim: Write a Program for Moving a Cycle.
+
+Program:
+#include<stdio.h>
+#include<graphics.h>
+int main()
+{
+int gd = DETECT, gm ;
+int i;
+initgraph(&gd,&gm,"");
+setbkcolor(WHITE);
+// Set color for lines and rectangles
+setcolor(BLACK);
+for(i = 0; i < 500; i++){
+circle(200 + i,300,30);
+circle(350 + i,300,30);
+arc(200 + i, 300, 0, 180, 34);
+arc(350 + i, 300, 30, 195, 34);
+line(200 + i,300,270 + i,300);
+line(200 + i,240,200 + i,300);
+line(200 + i,250,270 + i,300);
+line(270 + i,300,350 + i,250);
+line(200 + i,250,350 + i,250);
+line(350 + i,300,350 + i,220);
+line(340 + i,210,360 + i,230);
+line(265 + i,280,275 + i, 320);
+line(190 + i,240,220 + i,240);
+line(0,330,650,330);delay(30);
+cleardevice();
+}
+getch();
+return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+10th
+
+Aim: Write a Graphics Program of Analog Clock.
+Program:
+#include <stdio.h>
+#include <graphics.h>
+#include <math.h>
+#include <time.h>
+int main() {
+int gd = DETECT, gm;
+initgraph(&gd, &gm, "");
+while (!kbhit()) {
+cleardevice();
+// Get current time
+time_t rawtime;
+struct tm * timeinfo;
+time(&rawtime);
+timeinfo = localtime(&rawtime);
+int hour = timeinfo->tm_hour % 12;
+int minute = timeinfo->tm_min;
+int second = timeinfo->tm_sec;
+// Draw clock face
+int center_x = getmaxx() / 2;
+int center_y = getmaxy() / 2;
+int radius = 100;
+circle(center_x, center_y, radius);
+// Draw clock hands
+// Hour hand
+int hour_angle = (hour * 60 + minute) * 0.5;
+int hour_x = center_x + (int)(radius * 0.5 * sin(hour_angle * M_PI / 180));
+int hour_y = center_y - (int)(radius * 0.5 * cos(hour_angle * M_PI / 180));
+line(center_x, center_y, hour_x, hour_y);
+// Minute hand
+int minute_angle = (minute * 6) + (second * 0.1);
+int minute_x = center_x + (int)(radius * 0.8 * sin(minute_angle * M_PI /
+180));
+
+Computer Graphics-Lab
+int minute_y = center_y - (int)(radius * 0.8 * cos(minute_angle * M_PI /
+180));
+line(center_x, center_y, minute_x, minute_y);
+// Second hand
+int second_angle = second * 6;
+int second_x = center_x + (int)(radius * 0.8 * sin(second_angle * M_PI /
+180));
+int second_y = center_y - (int)(radius * 0.8 * cos(second_angle * M_PI /
+180));
+line(center_x, center_y, second_x, second_y);
+delay(1000);
+}
+closegraph();
+return 0;
+}
+Output:
